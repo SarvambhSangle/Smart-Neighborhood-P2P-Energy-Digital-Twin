@@ -1,0 +1,373 @@
+{UTF-8}
+Battery Charging Rate=IF THEN ELSE(Net Energy Balance > 0, MIN(Net Energy Balance, Max Battery Capacity\
+		 - Battery Storage), 0)
+	~	kW
+	~		|
+
+Battery Discharging Rate=IF THEN ELSE(Net Energy Balance < 0, MIN(ABS(Net Energy Balance\
+		), Battery Storage), 0)
+	~	kW
+	~		|
+
+Battery Storage= INTEG (Battery Charging Rate-Battery Discharging Rate,
+		0)
+	~	kWh
+	~		|
+
+Carbon Emissions Saved= INTEG (Emission Reduction Rate,
+		0)
+	~	kg
+	~		|
+
+Carbon Factor=0.82
+	~	kg/kWh
+	~		|
+
+Community Wealth= INTEG (Savings and P2P Revenue-Grid Electricity Cost,
+		0)
+	~	₹
+	~		|
+
+Dynamic P2P Price=IF THEN ELSE(Net Energy Balance > 0, 3, 6)
+	~	₹/kWh
+	~		|
+
+Emission Reduction Rate=P2P Trading Rate * Carbon Factor
+	~	kg/Hour
+	~		|
+
+Grid Electricity Cost=Grid Import Rate * Main Grid Tariff
+	~	₹/Hour
+	~		|
+
+Grid Import Rate=ABS(MIN(0, Net Energy Balance)) - Battery Discharging Rate
+	~	kW
+	~		|
+
+Main Grid Tariff=8
+	~	₹/kWh
+	~		|
+
+Max Battery Capacity=500
+	~	kWh
+	~		|
+
+Neighborhood Demand=60 + 40 * SIN(2 * 3.14159 * (Time - 12) / 24)
+	~	kW
+	~		|
+
+Net Energy Balance=Solar Generation - Neighborhood Demand
+	~	kW
+	~		|
+
+P2P Trading Rate=IF THEN ELSE(Solar Generation > 0, MIN(Solar Generation, Neighborhood Demand\
+		), 0)
+	~	kW
+	~		|
+
+Savings and P2P Revenue=P2P Trading Rate * Dynamic P2P Price
+	~	₹/Hour
+	~		|
+
+Solar Generation=MAX(0, 100 * SIN(2 * 3.14159 * Time / 24 - 3.14159/2))
+	~	kW
+	~		|
+
+Total Grid Import= INTEG (Grid Import Rate,
+		0)
+	~	kWh
+	~		|
+
+Total P2P Energy Traded= INTEG (P2P Trading Rate,
+		0)
+	~	kWh
+	~		|
+
+********************************************************
+	.Control
+********************************************************~
+		Simulation Control Parameters
+	|
+
+FINAL TIME  = 168
+	~	Hour
+	~	The final time for the simulation.
+	|
+
+INITIAL TIME  = 0
+	~	Hour
+	~	The initial time for the simulation.
+	|
+
+SAVEPER  = 
+        TIME STEP
+	~	Hour [0,?]
+	~	The frequency with which output is stored.
+	|
+
+TIME STEP  = 1
+	~	Hour [0,?]
+	~	The time step for the simulation.
+	|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 1
+$-1--1--1,0,|12||-1--1--1|-1--1--1|-1--1--1|-1--1--1|-1--1--1|96,96,80,2
+10,1,Battery Storage,1096,74,75,38,3,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,2,Community Wealth,1099,249,78,35,3,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,3,Total P2P Energy Traded,1105,602,81,30,3,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,4,Total Grid Import,1105,413,81,27,3,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,5,Carbon Emissions Saved,1106,714,73,38,3,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,6,48,803,57,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,7,9,6,100,0,0,22,0,192,0,-1--1--1,,1|(833,57)|
+1,8,9,1,4,0,0,22,0,192,0,-1--1--1,,1|(943,57)|
+11,9,0,859,57,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,10,Battery Charging Rate,859,91,63,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,11,48,796,245,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,12,14,11,100,0,0,22,0,192,0,-1--1--1,,1|(848,245)|
+1,13,14,2,4,0,0,22,0,192,0,-1--1--1,,1|(962,245)|
+11,14,0,897,245,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,15,Savings and P2P Revenue,897,279,61,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,16,48,798,589,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,17,19,16,100,0,0,22,0,192,0,-1--1--1,,1|(860,589)|
+1,18,19,3,4,0,0,22,0,192,0,-1--1--1,,1|(974,589)|
+11,19,0,919,589,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,20,P2P Trading Rate,919,623,63,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,21,48,801,406,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,22,24,21,100,0,0,22,0,192,0,-1--1--1,,1|(863,406)|
+1,23,24,4,4,0,0,22,0,192,0,-1--1--1,,1|(975,406)|
+11,24,0,921,406,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,25,Grid Import Rate,921,440,62,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,26,48,814,711,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,27,29,26,100,0,0,22,0,192,0,-1--1--1,,1|(867,711)|
+1,28,29,5,4,0,0,22,0,192,0,-1--1--1,,1|(977,711)|
+11,29,0,916,711,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,30,Emission Reduction Rate,916,745,57,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,31,Solar Generation,245,412,63,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,32,Neighborhood Demand,402,137,55,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,33,Net Energy Balance,572,248,46,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,34,Max Battery Capacity,652,99,46,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,35,Dynamic P2P Price,390,469,49,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,36,Main Grid Tariff,1429,398,60,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,37,Carbon Factor,1417,682,53,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,38,Time,229,233,34,20,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,39,38,31,0,0,0,0,0,192,0,-1--1--1,,1|(0,0)|
+1,40,31,33,0,0,0,0,0,192,0,-1--1--1,,1|(0,0)|
+1,41,32,33,0,0,0,0,0,192,0,-1--1--1,,1|(0,0)|
+1,42,33,10,1,0,0,0,0,192,0,-1--1--1,,1|(708,198)|
+1,43,33,25,1,0,0,0,0,192,0,-1--1--1,,1|(742,443)|
+1,44,1,10,1,0,0,0,0,192,0,-1--1--1,,1|(979,146)|
+1,45,34,10,1,0,0,0,0,192,0,-1--1--1,,1|(702,89)|
+1,46,35,15,1,0,0,0,0,192,0,-1--1--1,,1|(609,432)|
+12,47,48,1353,59,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,48,50,1,100,0,0,22,0,192,0,-1--1--1,,1|(1210,59)|
+1,49,50,47,4,0,0,22,0,192,0,-1--1--1,,1|(1302,59)|
+11,50,0,1256,59,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,51,Battery Discharging Rate,1256,93,63,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,52,48,1375,252,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,53,55,2,100,0,0,22,0,192,0,-1--1--1,,1|(1216,252)|
+1,54,55,52,4,0,0,22,0,192,0,-1--1--1,,1|(1316,252)|
+11,55,0,1261,252,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,56,Grid Electricity Cost,1261,286,55,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,57,36,56,1,0,0,0,0,192,0,-1--1--1,,1|(1376,386)|
+1,58,37,30,1,0,0,0,0,192,0,-1--1--1,,1|(1228,783)|
+1,59,33,51,1,0,0,0,0,192,0,-1--1--1,,1|(915,198)|
+1,60,1,51,1,0,0,0,0,192,0,-1--1--1,,1|(1255,45)|
+1,61,20,15,1,0,0,0,0,192,0,-1--1--1,,1|(729,516)|
+1,62,25,56,1,0,0,0,0,192,0,-1--1--1,,1|(1229,412)|
+1,63,51,25,1,0,0,0,0,192,0,-1--1--1,,1|(1265,451)|
+1,64,38,32,0,0,0,0,0,192,0,-1--1--1,,1|(0,0)|
+1,65,33,35,0,0,0,0,0,192,0,-1--1--1,,1|(0,0)|
+1,66,32,20,1,0,0,0,0,192,0,-1--1--1,,1|(550,515)|
+1,67,31,20,1,0,0,0,0,192,0,-1--1--1,,1|(375,596)|
+1,68,20,30,1,0,0,0,0,192,0,-1--1--1,,1|(741,734)|
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 2
+$-1--1--1,0,|12||-1--1--1|-1--1--1|-1--1--1|-1--1--1|-1--1--1|96,96,100,2
+///---\\\
+:GRAPH Energy_Generation_vs_Demand
+:TITLE Energy Generation vs Demand
+:SCALE
+:VAR Solar Generation
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Neighborhood Demand
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Net Energy Balance
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Community_Battery_State_of_Charge
+:TITLE Community Battery State of Charge
+:SCALE
+:VAR Battery Storage
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Battery Charging Rate
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Battery Discharging Rate
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Dynamic_P2P_Price_Fluctuations
+:TITLE Dynamic P2P Price Fluctuations
+:SCALE
+:VAR Dynamic P2P Price
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Cumulative_Financial_Impact
+:TITLE Cumulative Financial Impact
+:SCALE
+:VAR Community Wealth
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Grid Electricity Cost
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Total_Carbon_Emissions_Prevented
+:TITLE Total Carbon Emissions Prevented
+:SCALE
+:VAR Carbon Emissions Saved
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Microgrid_Cash_Flow_Dynamics
+:TITLE Microgrid Cash Flow Dynamics
+:SCALE
+:VAR Savings and P2P Revenue
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Grid Electricity Cost
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Hourly_Grid_Dependency
+:TITLE Hourly Grid Dependency
+:SCALE
+:VAR Grid Import Rate
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Total_Accumulated_Grid_Import
+:TITLE Total Accumulated Grid Import
+:SCALE
+:VAR Total Grid Import
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Peer-to-Peer_Trading_Velocity
+:TITLE Peer-to-Peer Trading Velocity
+:SCALE
+:VAR P2P Trading Rate
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Cumulative_P2P_Energy_Exchange
+:TITLE Cumulative P2P Energy Exchange
+:SCALE
+:VAR Total P2P Energy Traded
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Isolated_Solar_Physics_(Weather_Model)
+:TITLE Isolated Solar Physics (Weather Model)
+:SCALE
+:VAR Solar Generation
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Neighborhood_Human_Demand_Profile
+:TITLE Neighborhood Human Demand Profile
+:SCALE
+:VAR Neighborhood Demand
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Battery_Hardware_Stress_Cycles
+:TITLE Battery Hardware Stress Cycles
+:SCALE
+:VAR Battery Charging Rate
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Battery Discharging Rate
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Solar_Utilization_Efficiency
+:TITLE Solar Utilization Efficiency
+:SCALE
+:VAR Solar Generation
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR P2P Trading Rate
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Pricing_Arbitrage_Opportunity
+:TITLE Pricing Arbitrage Opportunity
+:SCALE
+:VAR Dynamic P2P Price
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Main Grid Tariff
+:DATASET 
+:LINE-WIDTH 1
+
+:GRAPH Energy_Source_Flow_Comparison
+:TITLE Energy Source Flow Comparison
+:SCALE
+:VAR P2P Trading Rate
+:DATASET 
+:LINE-WIDTH 1
+:SCALE
+:VAR Grid Import Rate
+:DATASET 
+:LINE-WIDTH 1
+:L<%^E!@
+1:current.vdfx
+4:Time
+5:Max Battery Capacity
+9:current
+19:80,0
+24:0
+25:168
+26:168
+23:0
+15:0,0,0,0,0,0
+27:0,
+34:0,
+42:0
+72:0
+73:0
+95:0
+96:0
+97:0
+77:0
+78:0
+102:1
+93:0
+94:0
+92:0
+91:0
+90:0
+87:0
+75:
+43:
+103:8,8,8,3,8
+105:0,0,0,0,0,0,0,0,0,0
+104:Vensim Sans|12||0-0-0|0-0-0|-1--1--1|0-0-255|192-192-192|-1--1--1
